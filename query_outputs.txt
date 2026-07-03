@@ -1,0 +1,520 @@
+========================================================================
+Query 1: SELECT/WHERE/ORDER BY - Customers from Delhi or Mumbai
+========================================================================
+SQL:
+SELECT customer_id, name, city, signup_date
+FROM customers
+WHERE city IN ('Delhi', 'Mumbai')
+ORDER BY signup_date DESC;
+
+Output:
+customer_id | name         | city   | signup_date
+------------+--------------+--------+------------
+8           | Neha Kapoor  | Mumbai | 2024-05-11 
+5           | Karan Mehta  | Delhi  | 2024-03-18 
+2           | Priya Verma  | Mumbai | 2024-02-10 
+1           | Aarav Sharma | Delhi  | 2024-01-15 
+
+========================================================================
+Query 2: WHERE with condition - Electronics priced above 500
+========================================================================
+SQL:
+SELECT product_name, category, price
+FROM products
+WHERE category = 'Electronics' AND price > 500
+ORDER BY price ASC;
+
+Output:
+product_name        | category    | price
+--------------------+-------------+------
+Wireless Mouse      | Electronics | 599  
+Bluetooth Speaker   | Electronics | 1599 
+Mechanical Keyboard | Electronics | 2499 
+
+========================================================================
+Query 3: GROUP BY - Orders count per status
+========================================================================
+SQL:
+SELECT status, COUNT(*) AS total_orders
+FROM orders
+GROUP BY status
+ORDER BY total_orders DESC;
+
+Output:
+status    | total_orders
+----------+-------------
+Delivered | 8           
+Cancelled | 2           
+Pending   | 1           
+
+========================================================================
+Query 4: GROUP BY - Total units sold per product
+========================================================================
+SQL:
+SELECT product_id, SUM(quantity) AS total_units_sold
+FROM order_items
+GROUP BY product_id
+ORDER BY total_units_sold DESC;
+
+Output:
+product_id | total_units_sold
+-----------+-----------------
+6          | 4               
+3          | 3               
+1          | 3               
+8          | 2               
+4          | 2               
+2          | 2               
+10         | 1               
+9          | 1               
+7          | 1               
+5          | 1               
+
+========================================================================
+Query 5: INNER JOIN - Orders with customer names
+========================================================================
+SQL:
+SELECT o.order_id, c.name, o.order_date, o.status
+FROM orders o
+INNER JOIN customers c ON o.customer_id = c.customer_id
+ORDER BY o.order_date;
+
+Output:
+order_id | name         | order_date | status   
+---------+--------------+------------+----------
+1        | Aarav Sharma | 2024-05-01 | Delivered
+3        | Priya Verma  | 2024-05-15 | Delivered
+4        | Rohan Gupta  | 2024-05-20 | Cancelled
+5        | Sneha Iyer   | 2024-06-01 | Delivered
+6        | Karan Mehta  | 2024-06-05 | Pending  
+2        | Aarav Sharma | 2024-06-12 | Delivered
+7        | Priya Verma  | 2024-06-18 | Delivered
+8        | Ananya Singh | 2024-06-20 | Delivered
+9        | Vikram Rao   | 2024-06-22 | Delivered
+10       | Aarav Sharma | 2024-06-25 | Delivered
+11       | Neha Kapoor  | 2024-06-28 | Cancelled
+
+========================================================================
+Query 6: LEFT JOIN - All customers including those with no orders
+========================================================================
+SQL:
+SELECT c.customer_id, c.name, o.order_id, o.status
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+ORDER BY c.customer_id;
+
+Output:
+customer_id | name         | order_id | status   
+------------+--------------+----------+----------
+1           | Aarav Sharma | 1        | Delivered
+1           | Aarav Sharma | 2        | Delivered
+1           | Aarav Sharma | 10       | Delivered
+2           | Priya Verma  | 3        | Delivered
+2           | Priya Verma  | 7        | Delivered
+3           | Rohan Gupta  | 4        | Cancelled
+4           | Sneha Iyer   | 5        | Delivered
+5           | Karan Mehta  | 6        | Pending  
+6           | Ananya Singh | 8        | Delivered
+7           | Vikram Rao   | 9        | Delivered
+8           | Neha Kapoor  | 11       | Cancelled
+
+========================================================================
+Query 7: RIGHT JOIN - All products including those never ordered
+========================================================================
+SQL:
+SELECT p.product_id, p.product_name, oi.order_item_id, oi.quantity
+FROM order_items oi
+RIGHT JOIN products p ON oi.product_id = p.product_id
+ORDER BY p.product_id;
+
+Output:
+product_id | product_name        | order_item_id | quantity
+-----------+---------------------+---------------+---------
+1          | Wireless Mouse      | 1             | 1       
+1          | Wireless Mouse      | 12            | 2       
+2          | Mechanical Keyboard | 3             | 1       
+2          | Mechanical Keyboard | 13            | 1       
+3          | USB-C Cable         | 2             | 2       
+3          | USB-C Cable         | 10            | 1       
+4          | Running Shoes       | 4             | 1       
+4          | Running Shoes       | 14            | 1       
+5          | Casual Sneakers     | 5             | 1       
+6          | Cotton T-Shirt      | 6             | 3       
+6          | Cotton T-Shirt      | 15            | 1       
+7          | Denim Jeans         | 11            | 1       
+8          | Coffee Mug          | 7             | 2       
+9          | Study Desk Lamp     | 8             | 1       
+10         | Bluetooth Speaker   | 9             | 1       
+
+========================================================================
+Query 8: Multi-table JOIN - Full order details
+========================================================================
+SQL:
+SELECT o.order_id, c.name AS customer, p.product_name, oi.quantity,
+       oi.unit_price, (oi.quantity * oi.unit_price) AS line_total
+FROM orders o
+JOIN customers c  ON o.customer_id = c.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p   ON oi.product_id = p.product_id
+ORDER BY o.order_id;
+
+Output:
+order_id | customer     | product_name        | quantity | unit_price | line_total
+---------+--------------+---------------------+----------+------------+-----------
+1        | Aarav Sharma | Wireless Mouse      | 1        | 599        | 599       
+1        | Aarav Sharma | USB-C Cable         | 2        | 199        | 398       
+2        | Aarav Sharma | Mechanical Keyboard | 1        | 2499       | 2499      
+3        | Priya Verma  | Running Shoes       | 1        | 2999       | 2999      
+4        | Rohan Gupta  | Casual Sneakers     | 1        | 1899       | 1899      
+5        | Sneha Iyer   | Cotton T-Shirt      | 3        | 499        | 1497      
+5        | Sneha Iyer   | Coffee Mug          | 2        | 249        | 498       
+6        | Karan Mehta  | Study Desk Lamp     | 1        | 899        | 899       
+7        | Priya Verma  | Bluetooth Speaker   | 1        | 1599       | 1599      
+7        | Priya Verma  | USB-C Cable         | 1        | 199        | 199       
+8        | Ananya Singh | Denim Jeans         | 1        | 1299       | 1299      
+9        | Vikram Rao   | Wireless Mouse      | 2        | 599        | 1198      
+10       | Aarav Sharma | Mechanical Keyboard | 1        | 2499       | 2499      
+10       | Aarav Sharma | Running Shoes       | 1        | 2999       | 2999      
+11       | Neha Kapoor  | Cotton T-Shirt      | 1        | 499        | 499       
+
+========================================================================
+Query 9: Subquery in WHERE - Customers who placed at least one order
+========================================================================
+SQL:
+SELECT name, city
+FROM customers
+WHERE customer_id IN (SELECT DISTINCT customer_id FROM orders);
+
+Output:
+name         | city     
+-------------+----------
+Aarav Sharma | Delhi    
+Priya Verma  | Mumbai   
+Rohan Gupta  | Bengaluru
+Sneha Iyer   | Chennai  
+Karan Mehta  | Delhi    
+Ananya Singh | Pune     
+Vikram Rao   | Hyderabad
+Neha Kapoor  | Mumbai   
+
+========================================================================
+Query 10: Subquery in WHERE - Customers who never ordered
+========================================================================
+SQL:
+SELECT name, city
+FROM customers
+WHERE customer_id NOT IN (SELECT customer_id FROM orders WHERE customer_id IS NOT NULL);
+
+Output:
+name | city
+-----+-----
+(0 rows)
+
+========================================================================
+Query 11: Subquery in WHERE - Products priced above average
+========================================================================
+SQL:
+SELECT product_name, price
+FROM products
+WHERE price > (SELECT AVG(price) FROM products);
+
+Output:
+product_name        | price
+--------------------+------
+Mechanical Keyboard | 2499 
+Running Shoes       | 2999 
+Casual Sneakers     | 1899 
+Denim Jeans         | 1299 
+Bluetooth Speaker   | 1599 
+
+========================================================================
+Query 12: Correlated subquery - Each customer's last order date
+========================================================================
+SQL:
+SELECT c.name,
+       (SELECT MAX(o.order_date) FROM orders o WHERE o.customer_id = c.customer_id) AS last_order_date
+FROM customers c;
+
+Output:
+name         | last_order_date
+-------------+----------------
+Aarav Sharma | 2024-06-25     
+Priya Verma  | 2024-06-18     
+Rohan Gupta  | 2024-05-20     
+Sneha Iyer   | 2024-06-01     
+Karan Mehta  | 2024-06-05     
+Ananya Singh | 2024-06-20     
+Vikram Rao   | 2024-06-22     
+Neha Kapoor  | 2024-06-28     
+
+========================================================================
+Query 13: Subquery in FROM - High value orders (> 2000)
+========================================================================
+SQL:
+SELECT * FROM (
+    SELECT order_id, SUM(quantity * unit_price) AS order_total
+    FROM order_items
+    GROUP BY order_id
+) AS order_totals
+WHERE order_total > 2000
+ORDER BY order_total DESC;
+
+Output:
+order_id | order_total
+---------+------------
+10       | 5498       
+3        | 2999       
+2        | 2499       
+
+========================================================================
+Query 14: Aggregate - Total revenue (delivered orders only)
+========================================================================
+SQL:
+SELECT SUM(oi.quantity * oi.unit_price) AS total_revenue
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.status = 'Delivered';
+
+Output:
+total_revenue
+-------------
+18283        
+
+========================================================================
+Query 15: Aggregate - Average revenue per user (per-order breakdown)
+========================================================================
+SQL:
+SELECT c.customer_id, c.name,
+       ROUND(SUM(oi.quantity * oi.unit_price) * 1.0 / COUNT(DISTINCT o.order_id), 2) AS avg_revenue_per_order,
+       ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_revenue
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.status = 'Delivered'
+GROUP BY c.customer_id, c.name
+ORDER BY total_revenue DESC;
+
+Output:
+customer_id | name         | avg_revenue_per_order | total_revenue
+------------+--------------+-----------------------+--------------
+1           | Aarav Sharma | 2998.0                | 8994.0       
+2           | Priya Verma  | 2398.5                | 4797.0       
+4           | Sneha Iyer   | 1995.0                | 1995.0       
+6           | Ananya Singh | 1299.0                | 1299.0       
+7           | Vikram Rao   | 1198.0                | 1198.0       
+
+========================================================================
+Query 16: Aggregate - Overall average revenue per user (store-wide)
+========================================================================
+SQL:
+SELECT ROUND(
+    (SELECT SUM(oi.quantity * oi.unit_price)
+     FROM order_items oi JOIN orders o ON oi.order_id = o.order_id
+     WHERE o.status = 'Delivered')
+    /
+    (SELECT COUNT(DISTINCT customer_id) FROM orders WHERE status = 'Delivered')
+, 2) AS average_revenue_per_user;
+
+Output:
+average_revenue_per_user
+------------------------
+3656.0                  
+
+========================================================================
+Query 17: Aggregate - Category-wise product stats
+========================================================================
+SQL:
+SELECT category,
+       COUNT(*) AS num_products,
+       ROUND(AVG(price), 2) AS avg_price,
+       MIN(price) AS min_price,
+       MAX(price) AS max_price
+FROM products
+GROUP BY category
+ORDER BY avg_price DESC;
+
+Output:
+category    | num_products | avg_price | min_price | max_price
+------------+--------------+-----------+-----------+----------
+Footwear    | 2            | 2449.0    | 1899      | 2999     
+Electronics | 4            | 1224.0    | 199       | 2499     
+Apparel     | 2            | 899.0     | 499       | 1299     
+Home        | 2            | 574.0     | 249       | 899      
+
+========================================================================
+Query 18: GROUP BY + HAVING - Customers with revenue > 1500
+========================================================================
+SQL:
+SELECT c.name, SUM(oi.quantity * oi.unit_price) AS total_spent
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+GROUP BY c.customer_id, c.name
+HAVING SUM(oi.quantity * oi.unit_price) > 1500
+ORDER BY total_spent DESC;
+
+Output:
+name         | total_spent
+-------------+------------
+Aarav Sharma | 8994       
+Priya Verma  | 4797       
+Sneha Iyer   | 1995       
+Rohan Gupta  | 1899       
+
+========================================================================
+Query 19a: DROP VIEW vw_order_revenue if exists
+========================================================================
+SQL:
+DROP VIEW IF EXISTS vw_order_revenue;
+
+Output:
+(statement executed successfully)
+
+========================================================================
+Query 19b: CREATE VIEW vw_order_revenue
+========================================================================
+SQL:
+CREATE VIEW vw_order_revenue AS
+SELECT o.order_id, o.customer_id, o.order_date, o.status,
+       SUM(oi.quantity * oi.unit_price) AS order_total
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+GROUP BY o.order_id, o.customer_id, o.order_date, o.status;
+
+Output:
+(statement executed successfully)
+
+========================================================================
+Query 19c: Query view vw_order_revenue
+========================================================================
+SQL:
+SELECT * FROM vw_order_revenue ORDER BY order_total DESC;
+
+Output:
+order_id | customer_id | order_date | status    | order_total
+---------+-------------+------------+-----------+------------
+10       | 1           | 2024-06-25 | Delivered | 5498       
+3        | 2           | 2024-05-15 | Delivered | 2999       
+2        | 1           | 2024-06-12 | Delivered | 2499       
+5        | 4           | 2024-06-01 | Delivered | 1995       
+4        | 3           | 2024-05-20 | Cancelled | 1899       
+7        | 2           | 2024-06-18 | Delivered | 1798       
+8        | 6           | 2024-06-20 | Delivered | 1299       
+9        | 7           | 2024-06-22 | Delivered | 1198       
+1        | 1           | 2024-05-01 | Delivered | 997        
+6        | 5           | 2024-06-05 | Pending   | 899        
+11       | 8           | 2024-06-28 | Cancelled | 499        
+
+========================================================================
+Query 20a: DROP VIEW vw_customer_ltv if exists
+========================================================================
+SQL:
+DROP VIEW IF EXISTS vw_customer_ltv;
+
+Output:
+(statement executed successfully)
+
+========================================================================
+Query 20b: CREATE VIEW vw_customer_ltv
+========================================================================
+SQL:
+CREATE VIEW vw_customer_ltv AS
+SELECT c.customer_id, c.name, c.city,
+       COUNT(DISTINCT o.order_id) AS num_orders,
+       ROUND(SUM(oi.quantity * oi.unit_price), 2) AS lifetime_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id AND o.status = 'Delivered'
+JOIN order_items oi ON o.order_id = oi.order_id
+GROUP BY c.customer_id, c.name, c.city;
+
+Output:
+(statement executed successfully)
+
+========================================================================
+Query 20c: Query view vw_customer_ltv
+========================================================================
+SQL:
+SELECT * FROM vw_customer_ltv ORDER BY lifetime_value DESC;
+
+Output:
+customer_id | name         | city      | num_orders | lifetime_value
+------------+--------------+-----------+------------+---------------
+1           | Aarav Sharma | Delhi     | 3          | 8994.0        
+2           | Priya Verma  | Mumbai    | 2          | 4797.0        
+4           | Sneha Iyer   | Chennai   | 1          | 1995.0        
+6           | Ananya Singh | Pune      | 1          | 1299.0        
+7           | Vikram Rao   | Hyderabad | 1          | 1198.0        
+
+========================================================================
+Query 21a: Create index idx_orders_customer_id
+========================================================================
+SQL:
+CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders(customer_id);
+
+Output:
+(statement executed successfully)
+
+========================================================================
+Query 21b: Create index idx_orders_status
+========================================================================
+SQL:
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+
+Output:
+(statement executed successfully)
+
+========================================================================
+Query 21c: Create index idx_orderitems_order_id
+========================================================================
+SQL:
+CREATE INDEX IF NOT EXISTS idx_orderitems_order_id ON order_items(order_id);
+
+Output:
+(statement executed successfully)
+
+========================================================================
+Query 21d: Create index idx_orderitems_product_id
+========================================================================
+SQL:
+CREATE INDEX IF NOT EXISTS idx_orderitems_product_id ON order_items(product_id);
+
+Output:
+(statement executed successfully)
+
+========================================================================
+Query 21e: Create index idx_products_category
+========================================================================
+SQL:
+CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
+
+Output:
+(statement executed successfully)
+
+========================================================================
+Query 22: EXPLAIN QUERY PLAN - filter by status (uses index)
+========================================================================
+SQL:
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE status = 'Delivered';
+
+Output:
+id | parent | notused | detail                                                
+---+--------+---------+-------------------------------------------------------
+3  | 0      | 0       | SEARCH orders USING INDEX idx_orders_status (status=?)
+
+========================================================================
+Query 23: EXPLAIN QUERY PLAN - join using FK index
+========================================================================
+SQL:
+EXPLAIN QUERY PLAN
+SELECT c.name, o.order_id
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+WHERE o.status = 'Delivered';
+
+Output:
+id | parent | notused | detail                                           
+---+--------+---------+--------------------------------------------------
+4  | 0      | 0       | SEARCH o USING INDEX idx_orders_status (status=?)
+9  | 0      | 0       | SEARCH c USING INTEGER PRIMARY KEY (rowid=?)     
+
